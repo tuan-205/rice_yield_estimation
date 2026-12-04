@@ -7,7 +7,7 @@ Giao diện tiếng Việt dùng backend Python chạy mô hình đã chọn tro
 ## Có thể dùng ngay
 
 - Chọn tỉnh/năm/vụ lịch sử 2000–2020; so sánh dự đoán với nhãn năng suất thực.
-- Xem 19 đặc trưng, chất lượng vệ tinh, biểu đồ lịch sử và bảng so sánh 7 mô hình.
+- Xem 19 đặc trưng, chất lượng vệ tinh, biểu đồ lịch sử và bảng so sánh 7 ứng viên cùng Stacking Ridge.
 - Ở chế độ lịch sử: nhập CSV đặc trưng theo vụ (19 cột như CSV huấn luyện), hoặc CSV dữ liệu tháng cho 2000–2020. Tải kết quả CSV.
 - Chế độ Vụ mới chỉ có các năm 2021 đến năm hiện tại, nguồn GEE qua API được cố định. Chọn năm 2026: yêu cầu dữ liệu thực của vụ; chặn cửa sổ chưa kết thúc, dữ liệu khí hậu thiếu và tháng trùng. Không tự lấy số liệu 2022 để giả làm 2026.
 - API GEE là kết nối tùy chọn, cần máy chủ có xác thực Google. Chỉ nhập ID không tạo quyền truy cập.

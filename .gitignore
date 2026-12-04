@@ -2,3 +2,8 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.vscode/
+*.tif
+data/archive/
+models/rice_best_model.joblib
+models/rice_models_comparison.joblib

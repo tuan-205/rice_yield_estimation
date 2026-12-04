@@ -26,6 +26,24 @@ class APITest(unittest.TestCase):
    self.assertEqual(fake.calls,1)
   response=self.client.options('/v1/monthly',headers={'Origin':'http://localhost:8080','Access-Control-Request-Method':'POST'})
   self.assertEqual(response.headers['access-control-allow-origin'],'http://localhost:8080')
+ def test_rice_mask_validation_and_cache(self):
+  import tempfile
+  from pathlib import Path
+  self.assertEqual(self.client.get('/v1/rice-mask',params={'adm1_code':0,'season':'dong_xuan'}).status_code,422)
+  self.assertEqual(self.client.get('/v1/rice-mask',params={'adm1_code':3326,'season':'invalid'}).status_code,422)
+  class FakeMask:
+   calls=0
+   def seasonal_rice_mask(self,code,season,bbox,**kwargs):
+    self.calls+=1
+    return {'adm1_code':code,'season':season,'year':2020,'rice_pct':60.5,'rice':'M10,10L20,10L20,20Z'}
+  fake=FakeMask()
+  api._mask_cache.clear()
+  with tempfile.TemporaryDirectory() as tmp,patch.object(api,'SEASONAL_MASK_CACHE',Path(tmp)/'masks.json'),patch.object(api,'provider',return_value=fake):
+   for _ in range(2):
+    r=self.client.get('/v1/rice-mask',params={'adm1_code':3326,'season':'dong_xuan'})
+    self.assertEqual(r.status_code,200)
+    self.assertEqual(r.json()['rice_pct'],60.5)
+   self.assertEqual(fake.calls,1)
 
 class LocalCredentialFlowTest(unittest.TestCase):
  def test_ui_and_api_share_server_and_no_key_route(self):
@@ -33,6 +51,10 @@ class LocalCredentialFlowTest(unittest.TestCase):
   response=client.get('/')
   self.assertEqual(response.status_code,200)
   self.assertIn('Lúa Lab',response.text)
+  self.assertEqual(response.headers.get('cache-control'),'no-cache')
+  js_response=client.get('/app.js')
+  self.assertEqual(js_response.status_code,200)
+  self.assertEqual(js_response.headers.get('cache-control'),'no-cache')
   self.assertEqual(client.get('/api/.env.example').status_code,404)
   self.assertEqual(client.get('/run_local.py').status_code,404)
  def test_configure_uses_path_without_copying_key(self):
